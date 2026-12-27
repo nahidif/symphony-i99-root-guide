@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Symphony i99 (SC9863A) Bootloader Unlock &amp; Magisk Root Guide</title>
+  <style>
+    :root {
+      --primary: #0f3d4c;
+      --accent: #0d9488;
+      --surface: #f1f6f8;
+      --code-bg: #f4f6f8;
+      --border: #cbd8df;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --warn-bg: #fef7ec;
+      --warn-border: #d97706;
+      --bg: #ffffff;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm 14mm 17mm;
+      background: var(--bg);
+      @bottom-left {
+        content: "Symphony i99 (SC9863A) Rooting Guide — Verified Working Procedure";
+        font-family: 'Inter', 'DejaVu Sans', sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: 'Inter', 'DejaVu Sans', sans-serif;
+        font-size: 8.5pt;
+        white-space: nowrap;
+        color: #64748b;
+      }
+    }
+    @page :first {
+      margin: 14mm 14mm 14mm;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: transparent; }
+    body {
+      font-family: 'Inter', 'DejaVu Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    @media screen {
+      html, body { background: var(--bg); }
+      body { max-width: 860px; margin: 0 auto; padding: 24px 32px; }
+    }
+
+    main.document-flow { width: 100%; margin: 0; padding: 0; }
+
+    /* Cover Page — tuned to fit cleanly on Page 1 */
+    .cover {
+      break-after: page;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 2mm;
+    }
+    .cover-band {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 20px 24px 18px;
+      border-radius: 6px;
+      border-bottom: 4px solid var(--accent);
+    }
+    .cover-kicker {
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #99f6e4;
+      margin-bottom: 8px;
+    }
+    .cover h1 {
+      font-size: 24pt;
+      font-weight: 800;
+      line-height: 1.16;
+      margin: 0 0 8px 0;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+    }
+    .cover-subtitle {
+      font-size: 10.8pt;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 14px 0 12px;
+    }
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+    }
+    .spec-label {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .spec-value {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .flow-diagram {
+      margin: 8px 0 12px;
+      padding: 10px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .flow-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .flow-node {
+      flex: 1;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 6px 4px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .flow-arrow {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .toc-box {
+      margin-top: 4px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .toc-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 11pt;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 9.8pt;
+      padding: 2.5px 0;
+      border-bottom: 1px dotted #cbd5e1;
+      margin: 0;
+    }
+    .toc-list li:last-child { border-bottom: none; }
+    .toc-num { font-weight: 700; color: var(--accent); min-width: 18px; }
+    .toc-link { color: var(--text); text-decoration: none; font-weight: 500; }
+    .toc-dots { flex: 1; }
+    .toc-pg { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .cover-note {
+      margin-top: 12px;
+      font-size: 9.4pt;
+      color: var(--muted);
+      line-height: 1.4;
+      border-left: 3px solid var(--warn-border);
+      background: var(--warn-bg);
+      padding: 8px 12px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Body Headings */
+    h2 {
+      font-size: 14.5pt;
+      font-weight: 800;
+      line-height: 1.22;
+      margin: 16px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h2 .sec-tag {
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    h3 {
+      font-size: 11pt;
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 10px 0 4px 0;
+      color: var(--primary);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 7px 0; }
+    ul, ol { margin: 0 0 8px 0; padding-left: 20px; }
+    li { margin-bottom: 3px; font-size: 10pt; }
+    a { color: #0b5d69; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    code {
+      font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
+      font-size: 9pt;
+      background: var(--code-bg);
+      border: 1px solid #e2e8f0;
+      border-radius: 3px;
+      padding: 0.5px 3.5px;
+      color: #0f172a;
+    }
+    pre {
+      font-family: 'DejaVu Sans Mono', 'Consolas', monospace;
+      font-size: 8.6pt;
+      line-height: 1.4;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid var(--primary);
+      border-radius: 4px;
+      padding: 7px 10px;
+      margin: 6px 0 9px 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #0f172a;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+      padding: 8px 12px;
+      margin: 9px 0;
+      font-size: 9.8pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .callout.warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+      font-size: 9.8pt;
+    }
+    .callout.warn .callout-title {
+      color: #92400e;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 10px 0;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+    th, td {
+      text-align: left;
+      padding: 5.5px 8px;
+      font-size: 9.3pt;
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+    th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      border-bottom: 2px solid var(--primary);
+    }
+    td {
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr:nth-child(even) {
+      background: #f8fbfc;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Step Blocks */
+    .step-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 6px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .step-num {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 9.2pt;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-body {
+      flex: 1;
+      font-size: 10pt;
+    }
+    .verify-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 8.5pt;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="document-flow">
+
+    <!-- COVER PAGE -->
+    <section class="cover">
+      <div class="cover-band">
+        <div class="cover-kicker">Verified Working Procedure &bull; Technical Guide</div>
+        <h1>Symphony i99 Bootloader Unlock &amp; Magisk Root Guide</h1>
+        <p class="cover-subtitle">
+          Complete, tested step-by-step documentation for unlocking the bootloader via CVE-2022-38694,
+          disabling dm-verity cleanly, re-signing the boot image with AVB 2.0, and achieving verified
+          Magisk v28.1 root on the Symphony i99.
+        </p>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-label">Device &amp; Build</div>
+          <div class="spec-value">Symphony i99 (i99_HW3_V11)</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Chipset &amp; OS</div>
+          <div class="spec-value">Unisoc SC9863A &bull; Android 10</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Partition Scheme</div>
+          <div class="spec-value">A-only (non-VAB, eMMC)</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Download Mode Key</div>
+          <div class="spec-value">Hold Volume Up + Plug USB</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Root Version Verified</div>
+          <div class="spec-value">Magisk v28.1 (28100)</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">AVB Signing Spec</div>
+          <div class="spec-value">SHA256_RSA4096 &bull; 36,700,160 B</div>
+        </div>
+      </div>
+
+      <div class="flow-diagram">
+        <div class="flow-title">End-to-End Working Workflow</div>
+        <div class="flow-row">
+          <div class="flow-node">1. Drivers &amp;<br>Full Backup</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">2. Unlock via<br>spl-unlock</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">3. Restore Stock<br>&amp; Wipe</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">4. Disable<br>dm-verity</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">5. Patch v28.1<br>&amp; AVB Sign</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">6. Flash &amp;<br>Verify Root</div>
+        </div>
+      </div>
+
+      <div class="toc-box">
+        <h3>Contents</h3>
+        <ul class="toc-list">
+          <li><span class="toc-num">1</span><a class="toc-link" href="#sec-tools">Required Tools &amp; Download Locations</a><span class="toc-dots"></span><span class="toc-pg">2</span></li>
+          <li><span class="toc-num">2</span><a class="toc-link" href="#sec-prep">Prerequisites &amp; Windows Driver Setup</a><span class="toc-dots"></span><span class="toc-pg">2</span></li>
+          <li><span class="toc-num">3</span><a class="toc-link" href="#sec-backup">Step 1 &mdash; Full Partition Backup</a><span class="toc-dots"></span><span class="toc-pg">3</span></li>
+          <li><span class="toc-num">4</span><a class="toc-link" href="#sec-unlock">Step 2 &mdash; Safe Bootloader Unlock</a><span class="toc-dots"></span><span class="toc-pg">3</span></li>
+          <li><span class="toc-num">5</span><a class="toc-link" href="#sec-restore">Step 3 &mdash; Restore Stock Partitions &amp; Wipe</a><span class="toc-dots"></span><span class="toc-pg">4</span></li>
+          <li><span class="toc-num">6</span><a class="toc-link" href="#sec-verity">Step 4 &mdash; Disable dm-verity Cleanly</a><span class="toc-dots"></span><span class="toc-pg">4</span></li>
+          <li><span class="toc-num">7</span><a class="toc-link" href="#sec-magisk">Step 5 &mdash; Patch boot.bin with Magisk v28.1</a><span class="toc-dots"></span><span class="toc-pg">4</span></li>
+          <li><span class="toc-num">8</span><a class="toc-link" href="#sec-sign">Step 6 &mdash; Re-Sign Boot Image with avbtool.py</a><span class="toc-dots"></span><span class="toc-pg">5</span></li>
+          <li><span class="toc-num">9</span><a class="toc-link" href="#sec-flash">Step 7 &mdash; Flash Signed Boot &amp; Verify Root</a><span class="toc-dots"></span><span class="toc-pg">5</span></li>
+          <li><span class="toc-num">10</span><a class="toc-link" href="#sec-recovery">Recovery &amp; Post-Root Maintenance</a><span class="toc-dots"></span><span class="toc-pg">6</span></li>
+        </ul>
+      </div>
+
+      <div class="cover-note">
+        <strong>Important Notice:</strong> Unlocking the bootloader performs a one-time factory reset that
+        erases all personal data on the phone. This guide documents only the exact steps confirmed working
+        on the Symphony i99 (<code>i99_HW3_V11</code>) and excludes failed attempts and unsafe scripts.
+      </div>
+    </section>
+
+    <!-- SECTION 1 -->
+    <section id="sec-tools">
+      <h2><span class="sec-tag">1.</span> Required Tools &amp; Download Locations</h2>
+      <p>Download every tool below onto your Windows PC before starting. Place all flashing and AVB signing files inside the same extracted working folder (for example, <code>C:\Users\&lt;User&gt;\Downloads\sc9863a_Nokia_C3_by@HikariCalyxTech</code>).</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Tool / File</th>
+            <th style="width: 21%;">Version Used</th>
+            <th style="width: 24%;">Purpose</th>
+            <th style="width: 31%;">Download Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Spreadtrum / Unisoc USB Drivers</strong></td>
+            <td><code>SPD_Driver_R4.20.4201</code></td>
+            <td>Detects the phone in BootROM / download mode</td>
+            <td><a href="https://www.hovatek.com/forum/thread-16832.html">hovatek.com/forum/thread-16832.html</a></td>
+          </tr>
+          <tr>
+            <td><strong>CVE-2022-38694 Unlock Package</strong></td>
+            <td><code>sc9863a_Nokia_C3_by@HikariCalyxTech.zip</code> (<code>spd_dump.exe</code>, <code>fdl1-dl.bin</code>, <code>fdl2-dl.bin</code>, <code>fdl2-cboot.bin</code>, <code>spl-unlock.bin</code>, <code>misc-wipe.bin</code>)</td>
+            <td>BootROM loader, backup, unlock, and flashing tool</td>
+            <td><a href="https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader/releases">github.com/TomKing062/CVE-2022-38694_unlock_bootloader/releases</a></td>
+          </tr>
+          <tr>
+            <td><strong>Magisk APK</strong></td>
+            <td><code>Magisk-v28.1.apk</code> (28100)</td>
+            <td>Patches stock <code>boot.bin</code> and manages root access</td>
+            <td><a href="https://github.com/topjohnwu/Magisk/releases/download/v28.1/Magisk-v28.1.apk">github.com/topjohnwu/Magisk/releases/download/v28.1/Magisk-v28.1.apk</a></td>
+          </tr>
+          <tr>
+            <td><strong>Python 3</strong></td>
+            <td>Python 3.x (tested with <code>3.14.11</code>)</td>
+            <td>Runs <code>avbtool.py</code> on Windows</td>
+            <td><a href="https://www.python.org/downloads/">python.org/downloads</a></td>
+          </tr>
+          <tr>
+            <td><strong>Win64 OpenSSL Light</strong></td>
+            <td>OpenSSL 4.x Light (tested with <code>4.1.1</code>)</td>
+            <td>Cryptographic signing backend for <code>avbtool.py</code></td>
+            <td><a href="https://slproweb.com/products/Win32OpenSSL.html">slproweb.com/products/Win32OpenSSL.html</a></td>
+          </tr>
+          <tr>
+            <td><strong>avbtool.py</strong></td>
+            <td>Official AOSP <code>platform/external/avb</code></td>
+            <td>Inspects, strips, and re-signs AVB 2.0 hash footers</td>
+            <td><a href="https://android.googlesource.com/platform/external/avb/+/master/avbtool.py">android.googlesource.com/platform/external/avb/+/master/avbtool.py</a></td>
+          </tr>
+          <tr>
+            <td><strong>testkey_rsa4096.pem</strong></td>
+            <td>4096-bit RSA key (<code>test/data/</code>)</td>
+            <td>Key used to sign the patched boot image footer</td>
+            <td><a href="https://github.com/jbeich/platform_external_avb">github.com/jbeich/platform_external_avb</a> (Code &rarr; Download ZIP)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">Folder Tip</div>
+        Download both <code>avbtool.py</code> and <code>test/data/testkey_rsa4096.pem</code> together from the GitHub mirror ZIP and copy both files directly beside <code>spd_dump.exe</code> so every command works without extra paths.
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-prep">
+      <h2><span class="sec-tag">2.</span> Prerequisites &amp; Windows Driver Setup</h2>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body"><strong>Back up personal data &amp; charge the phone.</strong> Unlocking erases all user data. Charge above 50%, keep the laptop on AC power, and use a real USB data cable.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body"><strong>Install Spreadtrum drivers.</strong> Extract <code>SPD_Driver_R4.20.4201.zip</code> and run <code>DriverSetup.exe</code> as Administrator.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body"><strong>Install Python 3 &amp; Win64 OpenSSL Light.</strong> In Python setup, check <strong>&ldquo;Add Python to PATH&rdquo;</strong>. In OpenSSL Light setup, keep <strong>&ldquo;The Windows system directory&rdquo;</strong> selected for DLLs.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body"><strong>Extract the unlock package.</strong> Unzip <code>sc9863a_Nokia_C3_by@HikariCalyxTech.zip</code> and open PowerShell inside that folder for all commands below.</div>
+      </div>
+
+      <h3>Entering BootROM / Download Mode (Key Timing)</h3>
+      <ol>
+        <li>Power the phone <strong>completely off</strong> (or pop the battery out for 5 seconds and reinsert it if stuck).</li>
+        <li>Start the <code>spd_dump.exe</code> command in PowerShell <strong>first</strong> so it displays <code>Waiting for dl_diag connection (300s)</code>.</li>
+        <li>Hold <strong>Volume Up</strong> continuously while plugging in the USB cable. Release once <code>spd_dump</code> detects the port.</li>
+      </ol>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-backup">
+      <h2><span class="sec-tag">3.</span> Step 1 &mdash; Full Partition Backup</h2>
+      <p>Before modifying anything, make a complete read-only backup of all 41 partitions. Confirm your <code>backup</code> subfolder contains these verified Symphony i99 files (copy the whole <code>backup</code> folder to your Desktop as a second safe copy):</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34%;">Critical Backup File</th>
+            <th style="width: 24%;">Expected Size</th>
+            <th style="width: 42%;">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>backup\splloader.bin</code></td><td>262,144 B (256 KB)</td><td>First-stage stock bootloader (restored after unlock)</td></tr>
+          <tr><td><code>backup\uboot.bin</code></td><td>1,048,576 B (1 MB)</td><td>Stock primary U-Boot bootloader</td></tr>
+          <tr><td><code>backup\uboot_bak.bin</code></td><td>1,048,576 B (1 MB)</td><td>Stock backup U-Boot bootloader</td></tr>
+          <tr><td><code>backup\miscdata.bin</code></td><td>1,048,576 B (1 MB)</td><td>Stores lock status at offset <code>8192</code> (<code>0x2000</code>)</td></tr>
+          <tr><td><code>backup\boot.bin</code></td><td>36,700,160 B (35 MB)</td><td>Stock Android 10 kernel &amp; ramdisk (source for Magisk)</td></tr>
+          <tr><td><code>backup\vbmeta.bin</code></td><td>1,048,576 B (1 MB)</td><td>Stock AVB metadata partition</td></tr>
+          <tr><td><code>backup\vbmeta_bak.bin</code></td><td>1,048,576 B (1 MB)</td><td>Stock backup AVB metadata partition</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-unlock">
+      <h2><span class="sec-tag">4.</span> Step 2 &mdash; Safe Bootloader Unlock</h2>
+      <p>The Symphony i99 bootloader does not implement <code>fastboot flashing unlock</code> (it returns <code>Not implemet.</code>). Unlock via CVE-2022-38694 using the four manual <code>spd_dump.exe</code> commands below.</p>
+
+      <div class="callout warn">
+        <div class="callout-title">Critical Warning: Do NOT Run unlock_9863a.bat</div>
+        The bundled <code>unlock_9863a.bat</code> is written for the Nokia C3 (TA-1258) and runs
+        <code>repartition partition_gmrww.xml</code> plus a fallback flash of
+        <code>GMR-1072CN-u-boot-spl-16k-sign.bin</code>. Never run it directly on the Symphony i99.
+      </div>
+
+      <p>From Stage A through Step 3, a black screen on the phone is normal because <code>splloader</code> is temporarily erased until restored from your backup.</p>
+
+      <h3>Stage A &mdash; Erase <code>splloader</code> and <code>splloader_bak</code></h3>
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec e splloader e splloader_bak reset</code></pre>
+      <p>Confirm output shows <code>Erase Part Done: splloader</code> and <code>Erase Part Done: splloader_bak</code>. (The <code>FDL2: incompatible partition</code> notice is harmless.)</p>
+
+      <h3>Stage B &mdash; Temporarily Write Patched U-Boot (<code>fdl2-cboot.bin</code>)</h3>
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec w uboot fdl2-cboot.bin reset</code></pre>
+      <p>Wait until both <code>Force Write uboot Done</code> and <code>Write Part Done: uboot_bak</code> complete at 100%.</p>
+
+      <h3>Stage C &mdash; Execute <code>spl-unlock.bin</code></h3>
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl spl-unlock.bin 0x5000</code></pre>
+      <p><code>EXEC FDL1</code> followed by <code>CHECK_BAUD FAIL</code> and <code>device removed, exiting...</code> is the expected output.</p>
+
+      <h3>Stage D &mdash; Verify Unlocked Status in <code>miscdata</code></h3>
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec verbose 2 read_part miscdata 8192 64 m.bin reset</code></pre>
+      <p><span class="verify-badge">VERIFY</span> Check the 64 bytes from <code>miscdata+0x2000</code> (or run <code>([IO.File]::ReadAllBytes("m.bin") | ForEach-Object { $_.ToString("X2") }) -join " "</code>): <strong>64 zeros</strong> means still locked (repeat Stage C); <strong>32 random bytes + two matching 16-byte hashes</strong> confirms <strong>unlocked</strong>.</p>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-restore">
+      <h2><span class="sec-tag">5.</span> Step 3 &mdash; Restore Stock Partitions &amp; Complete Unlock Wipe</h2>
+      <p>Restore your original Symphony i99 bootloader and verification partitions while writing <code>misc-wipe.bin</code> to perform the required one-time factory reset:</p>
+
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec w splloader backup\splloader.bin w uboot backup\uboot.bin w uboot_bak backup\uboot_bak.bin w vbmeta backup\vbmeta.bin w vbmeta_bak backup\vbmeta_bak.bin w boot backup\boot.bin w misc misc-wipe.bin reset</code></pre>
+
+      <ol>
+        <li>Confirm all writes finish at 100% (<code>splloader</code>, <code>uboot</code>, <code>uboot_bak</code>, <code>vbmeta</code>, <code>vbmeta_bak</code>, <code>boot</code>, <code>misc</code>).</li>
+        <li><strong>Unplug the USB cable completely</strong> and press <strong>Power</strong> to boot.</li>
+        <li>Wait for the erasing animation and unlocked-bootloader notice (<em>&ldquo;lock flag is unlock&rdquo;</em> / <em>&ldquo;unlock verification skipped&rdquo;</em>) to finish and reach the fresh Android setup wizard.</li>
+      </ol>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-verity">
+      <h2><span class="sec-tag">6.</span> Step 4 &mdash; Disable dm-verity Cleanly</h2>
+      <p>Power off the phone and run <code>verity 0</code> to disable <code>dm-verity</code> cleanly on <code>vbmeta</code> and <code>vbmeta_bak</code> (hold <strong>Volume Up</strong> while plugging in USB). Do <strong>not</strong> patch byte <code>120</code> or <code>123</code> of <code>vbmeta.bin</code> to <code>3</code>.</p>
+
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec verity 0 reset</code></pre>
+
+      <p>Confirm <code>Force Write vbmeta Done</code> and <code>Write Part Done: vbmeta_bak</code>, then <strong>unplug the USB cable completely</strong> before booting back into Android.</p>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-magisk">
+      <h2><span class="sec-tag">7.</span> Step 5 &mdash; Patch <code>boot.bin</code> with Magisk v28.1</h2>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body"><strong>Copy files to the phone.</strong> Transfer both <code>backup\boot.bin</code> and <code>Magisk-v28.1.apk</code> to the phone's <code>Download</code> folder via USB (MTP).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body"><strong>Install &amp; allow storage access.</strong> Install <code>Magisk-v28.1.apk</code>. If saving the output fails, grant Magisk <em>Storage / All files access</em> in <em>Settings &rarr; Apps &rarr; Magisk &rarr; Permissions</em>.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body"><strong>Patch stock <code>boot.bin</code>.</strong> Open Magisk v28.1, tap <strong>Install &rarr; Select and Patch a File</strong>, pick <code>boot.bin</code> (leave <em>Recovery Mode</em> unchecked), and tap <strong>Let's Go</strong>.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body"><strong>Copy the patched image to your PC.</strong> Verify the log ends with <code>All done!</code> and copy <code>magisk_patched-28100_XXXXX.img</code> from <code>Download</code> into your <code>spd_dump.exe</code> folder.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec-sign">
+      <h2><span class="sec-tag">8.</span> Step 6 &mdash; Re-Sign Boot Image with <code>avbtool.py</code></h2>
+      <p>Flashing an unsigned Magisk-patched <code>boot</code> image hangs on the logo even after unlocking and running <code>verity 0</code>. Re-sign it with <code>avbtool.py</code> using the Symphony i99's exact stock AVB 2.0 parameters:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 38%;">AVB Parameter (from stock <code>backup\boot.bin</code>)</th>
+            <th style="width: 62%;">Verified Symphony i99 Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Partition Name / Image Size</td><td><code>boot</code> &bull; <code>36700160</code> bytes (35 MB)</td></tr>
+          <tr><td>Signing Algorithm</td><td><code>SHA256_RSA4096</code></td></tr>
+          <tr><td>Rollback Index / Location</td><td><code>0</code> / <code>0</code></td></tr>
+          <tr><td>OS Version Property</td><td><code>com.android.build.boot.os_version:10</code></td></tr>
+          <tr><td>Salt (explicitly passed on Windows)</td><td><code>9b72b5a3bc954ac56503b238ba7c6e336220cab9bf343ac1c9e835c422016100</code></td></tr>
+        </tbody>
+      </table>
+
+      <p>Run in PowerShell inside your tool folder (replacing <code>magisk_patched-28100_XXXXX.img</code> with your exact filename):</p>
+      <pre><code>$env:Path += ";C:\Program Files\OpenSSL-Win64\bin"
+Copy-Item magisk_patched-28100_XXXXX.img magisk_281_signed.img -Force
+python avbtool.py erase_footer --image magisk_281_signed.img
+python avbtool.py add_hash_footer --image magisk_281_signed.img --partition_size 36700160 --partition_name boot --algorithm SHA256_RSA4096 --key testkey_rsa4096.pem --rollback_index 0 --salt 9b72b5a3bc954ac56503b238ba7c6e336220cab9bf343ac1c9e835c422016100 --prop com.android.build.boot.os_version:10
+python avbtool.py info_image --image magisk_281_signed.img</code></pre>
+
+      <p><span class="verify-badge">VERIFY</span> Confirm <code>info_image</code> reports <code>Footer version: 1.0</code>, <code>Image size: 36700160 bytes</code>, <code>VBMeta size: 2176 bytes</code>, <code>Algorithm: SHA256_RSA4096</code>, and <code>Prop: com.android.build.boot.os_version -&gt; '10'</code>. Passing <code>--salt</code> explicitly avoids Windows failing with <code>/dev/urandom</code> not found.</p>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section id="sec-flash">
+      <h2><span class="sec-tag">9.</span> Step 7 &mdash; Flash Signed Boot &amp; Verify Root</h2>
+      <p>Because standard <code>fastboot flash boot</code> hangs at <code>Fetching super (offset=0, size=100000)</code> on this device, flash directly with <code>spd_dump.exe</code>:</p>
+
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec w boot magisk_281_signed.img reset</code></pre>
+
+      <ol>
+        <li>Power off the phone completely, run the command above, and hold <strong>Volume Up</strong> while plugging in USB.</li>
+        <li>Wait for <code>Force Write boot Done</code> at 100%, then <strong>unplug the USB cable completely</strong> (leaving USB connected during reboot can trigger offline charger mode).</li>
+        <li>Let Android boot (1&ndash;3 minutes; press <strong>Power</strong> if needed) and open the <strong>Magisk</strong> app to confirm:</li>
+      </ol>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 35%;">Magisk Home Field</th>
+            <th style="width: 35%;">Expected Working Value</th>
+            <th style="width: 30%;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Magisk &rarr; <strong>Installed</strong></td><td><code>28.1 (28100)</code></td><td>Root active</td></tr>
+          <tr><td>Magisk &rarr; <strong>Ramdisk</strong></td><td><code>Yes</code></td><td>Boot ramdisk patched</td></tr>
+          <tr><td>App &rarr; <strong>Package</strong></td><td><code>com.topjohnwu.magisk</code></td><td>Official Magisk app</td></tr>
+          <tr><td>Navigation Tabs</td><td><strong>Superuser</strong> &amp; <strong>Modules</strong> active</td><td>Ready to grant root</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 10 -->
+    <section id="sec-recovery">
+      <h2><span class="sec-tag">10.</span> Recovery &amp; Post-Root Maintenance</h2>
+      <p>If a boot image ever hangs at the logo, power off (remove the battery for 5 seconds if needed) and restore stock <code>backup\boot.bin</code> with <code>spd_dump.exe</code>:</p>
+      <pre><code>.\spd_dump.exe --wait 300 exec_addr 0x4ee8 fdl fdl1-dl.bin 0x5000 fdl fdl2-dl.bin 0x9efffe00 exec w boot backup\boot.bin reset</code></pre>
+      <p>To revert <code>vbmeta</code> to stock as well, add <code>w vbmeta backup\vbmeta.bin w vbmeta_bak backup\vbmeta_bak.bin</code> before <code>reset</code>.</p>
+
+      <ul>
+        <li><strong>Never use Magisk's &ldquo;Direct Install&rdquo; update button.</strong> An in-app update writes an unsigned boot image that hangs at the logo. To update later, patch <code>backup\boot.bin</code>, re-sign with Step 6's <code>avbtool.py</code> command, and flash with Step 7.</li>
+        <li><strong>Delete or quarantine <code>unlock_9863a.bat</code>.</strong> Never run the Nokia C3 batch script directly against the Symphony i99.</li>
+        <li><strong>Archive your working files safely.</strong> Keep your <code>backup</code> folder, <code>magisk_281_signed.img</code>, and <code>testkey_rsa4096.pem</code> together in a dedicated backup archive.</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>
